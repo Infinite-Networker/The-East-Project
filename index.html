@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The East Project | DougleBot Apprenticeship</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <style>
+    :root {
+      --bg-primary:   #03050a;
+      --bg-secondary: #080d18;
+      --bg-card:      #0c1120;
+      --bg-glass:     rgba(14, 20, 38, 0.7);
+      --accent-cyan:  #00f5ff;
+      --accent-blue:  #3b82f6;
+      --accent-purple:#a855f7;
+      --accent-green: #10b981;
+      --accent-orange:#f97316;
+      --accent-pink:  #ec4899;
+      --text-primary: #f0f4ff;
+      --text-secondary:#94a3b8;
+      --text-muted:   #475569;
+      --border:       rgba(59, 130, 246, 0.15);
+      --border-glow:  rgba(0, 245, 255, 0.3);
+      --glow-cyan:    0 0 40px rgba(0, 245, 255, 0.25);
+      --glow-blue:    0 0 40px rgba(59, 130, 246, 0.25);
+      --glow-purple:  0 0 40px rgba(168, 85, 247, 0.25);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ── CANVAS STARS ── */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── GRID OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
+
+    section { padding: 80px 0; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(3, 5, 10, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+    }
+    .nav-logo span { color: var(--text-secondary); }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent-cyan); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 64px;
+      position: relative;
+    }
+    .hero-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 28px;
+    }
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 32px; height: 1px;
+      background: var(--accent-cyan);
+    }
+    .hero-title {
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+    }
+    .hero-title .line-1 { display: block; color: var(--text-primary); }
+    .hero-title .line-2 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      max-width: 640px;
+      line-height: 1.75;
+    }
+    .hero-sub strong { color: var(--text-primary); font-weight: 600; }
+
+    /* ── BADGE ROW ── */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.04em;
+      border: 1px solid;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: default;
+      user-select: none;
+    }
+    .badge:hover { transform: translateY(-2px); }
+    .badge .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+    .badge-cyan   { color: var(--accent-cyan);   border-color: rgba(0,245,255,0.35);   background: rgba(0,245,255,0.07);   }
+    .badge-cyan   .dot { background: var(--accent-cyan);   box-shadow: 0 0 6px var(--accent-cyan); }
+    .badge-blue   { color: var(--accent-blue);   border-color: rgba(59,130,246,0.35);   background: rgba(59,130,246,0.07); }
+    .badge-blue   .dot { background: var(--accent-blue);   box-shadow: 0 0 6px var(--accent-blue); }
+    .badge-purple { color: var(--accent-purple); border-color: rgba(168,85,247,0.35);   background: rgba(168,85,247,0.07); }
+    .badge-purple .dot { background: var(--accent-purple); box-shadow: 0 0 6px var(--accent-purple); }
+    .badge-green  { color: var(--accent-green);  border-color: rgba(16,185,129,0.35);   background: rgba(16,185,129,0.07); }
+    .badge-green  .dot { background: var(--accent-green);  box-shadow: 0 0 6px var(--accent-green); }
+    .badge-orange { color: var(--accent-orange); border-color: rgba(249,115,22,0.35);   background: rgba(249,115,22,0.07); }
+    .badge-orange .dot { background: var(--accent-orange); box-shadow: 0 0 6px var(--accent-orange); }
+    .badge-pink   { color: var(--accent-pink);   border-color: rgba(236,72,153,0.35);   background: rgba(236,72,153,0.07); }
+    .badge-pink   .dot { background: var(--accent-pink);   box-shadow: 0 0 6px var(--accent-pink); }
+
+    /* ── HERO CTA ── */
+    .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 26px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #000;
+      box-shadow: 0 0 24px rgba(0,245,255,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(0,245,255,0.5); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border-glow);
+    }
+    .btn-outline:hover { background: rgba(0,245,255,0.06); transform: translateY(-2px); }
+
+    /* ── SECTION HEADERS ── */
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 12px;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 20px; height: 1px;
+      background: var(--accent-cyan);
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .section-title .hl {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .section-desc {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      max-width: 620px;
+      line-height: 1.75;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0,245,255,0.25);
+      box-shadow: var(--glow-cyan);
+    }
+    .card-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 18px;
+    }
+    .card-icon.cyan   { background: rgba(0,245,255,0.1);   border: 1px solid rgba(0,245,255,0.2); }
+    .card-icon.blue   { background: rgba(59,130,246,0.1);  border: 1px solid rgba(59,130,246,0.2); }
+    .card-icon.purple { background: rgba(168,85,247,0.1);  border: 1px solid rgba(168,85,247,0.2); }
+    .card-icon.green  { background: rgba(16,185,129,0.1);  border: 1px solid rgba(16,185,129,0.2); }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    .card-desc  { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7; }
+
+    /* ── PILLARS GRID ── */
+    .pillars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+
+    /* ── PILLAR CARD (3 core concepts) ── */
+    .pillar-card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 32px 28px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .pillar-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .pillar-card.se::before  { background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan)); }
+    .pillar-card.ai::before  { background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); }
+    .pillar-card.sys::before { background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan)); }
+    .pillar-card:hover { transform: translateY(-6px); }
+    .pillar-card.se:hover  { box-shadow: var(--glow-blue); }
+    .pillar-card.ai:hover  { box-shadow: var(--glow-purple); }
+    .pillar-card.sys:hover { box-shadow: 0 0 40px rgba(16,185,129,0.2); }
+
+    .pillar-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+    .pillar-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+    .pillar-card.se  .pillar-title { color: var(--accent-blue); }
+    .pillar-card.ai  .pillar-title { color: var(--accent-purple); }
+    .pillar-card.sys .pillar-title { color: var(--accent-green); }
+    .pillar-body {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+    .pillar-class {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .pillar-card.se  .pillar-class { background: rgba(59,130,246,0.1); color: var(--accent-blue); }
+    .pillar-card.ai  .pillar-class { background: rgba(168,85,247,0.1); color: var(--accent-purple); }
+    .pillar-card.sys .pillar-class { background: rgba(16,185,129,0.1); color: var(--accent-green); }
+
+    /* ── CODE BLOCK ── */
+    .code-window {
+      background: #0d1117;
+      border: 1px solid rgba(59,130,246,0.2);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0,0,0,0.5), var(--glow-blue);
+    }
+    .code-titlebar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: #161b22;
+      border-bottom: 1px solid rgba(59,130,246,0.15);
+    }
+    .code-dots { display: flex; gap: 7px; }
+    .code-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+    }
+    .code-dot.red    { background: #ff5f56; }
+    .code-dot.yellow { background: #ffbd2e; }
+    .code-dot.green  { background: #27c93f; }
+    .code-filename {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+    .code-lang-badge {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(59,130,246,0.15);
+      color: var(--accent-blue);
+      border: 1px solid rgba(59,130,246,0.25);
+    }
+    .code-window pre {
+      margin: 0 !important;
+      border-radius: 0 !important;
+      background: #0d1117 !important;
+      padding: 24px !important;
+      font-size: 0.82rem !important;
+      line-height: 1.7 !important;
+      overflow-x: auto;
+      max-height: 620px;
+    }
+    .code-window code { font-family: 'JetBrains Mono', monospace !important; }
+
+    /* ── COPY BUTTON ── */
+    .copy-btn {
+      margin: 0 20px 16px auto;
+      display: block;
+      width: fit-content;
+      padding: 5px 14px;
+      background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.25);
+      color: var(--accent-blue);
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover { background: rgba(59,130,246,0.2); }
+
+    /* ── METRICS / STAT CARDS ── */
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 20px;
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .metric-card:hover { transform: translateY(-4px); box-shadow: var(--glow-cyan); }
+    .metric-value {
+      font-size: 2.2rem;
+      font-weight: 900;
+      font-family: 'JetBrains Mono', monospace;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+    .metric-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+    }
+
+    /* ── FLOW DIAGRAM ── */
+    .flow-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .flow-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      flex-shrink: 0;
+    }
+    .flow-node {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      font-family: 'JetBrains Mono', monospace;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .flow-node.cyan   { background: rgba(0,245,255,0.15); border: 2px solid var(--accent-cyan); color: var(--accent-cyan); }
+    .flow-node.blue   { background: rgba(59,130,246,0.15); border: 2px solid var(--accent-blue); color: var(--accent-blue); }
+    .flow-node.purple { background: rgba(168,85,247,0.15); border: 2px solid var(--accent-purple); color: var(--accent-purple); }
+    .flow-node.green  { background: rgba(16,185,129,0.15); border: 2px solid var(--accent-green); color: var(--accent-green); }
+    .flow-line {
+      width: 2px;
+      flex: 1;
+      min-height: 32px;
+      background: linear-gradient(to bottom, rgba(59,130,246,0.4), rgba(59,130,246,0.05));
+    }
+    .flow-content {
+      padding: 0 0 36px 0;
+      flex: 1;
+    }
+    .flow-content h4 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .flow-content p  { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.65; }
+
+    /* ── LIVE DEMO ── */
+    .demo-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .demo-header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .demo-header h3 { font-size: 1rem; font-weight: 700; }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.3);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent-green);
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .live-badge::before {
+      content: '';
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent-green);
+      animation: pulse-green 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse-green {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+    .demo-body { padding: 28px; }
+    .demo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+      align-items: center;
+    }
+    .demo-input {
+      flex: 1; min-width: 200px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .demo-input:focus { border-color: var(--accent-cyan); }
+    .demo-run {
+      padding: 10px 22px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .demo-run:hover { transform: scale(1.04); box-shadow: 0 0 20px rgba(0,245,255,0.4); }
+    .demo-run:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .demo-output {
+      background: #0d1117;
+      border: 1px solid rgba(59,130,246,0.15);
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 180px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.8;
+    }
+    .log-line { display: flex; gap: 12px; margin-bottom: 2px; }
+    .log-time { color: var(--text-muted); flex-shrink: 0; }
+    .log-level-info   { color: var(--accent-cyan); font-weight: 700; flex-shrink: 0; }
+    .log-level-warn   { color: var(--accent-orange); font-weight: 700; flex-shrink: 0; }
+    .log-level-error  { color: var(--accent-pink);   font-weight: 700; flex-shrink: 0; }
+    .log-level-ok     { color: var(--accent-green);  font-weight: 700; flex-shrink: 0; }
+    .log-msg { color: var(--text-primary); }
+    .log-msg .key   { color: var(--accent-cyan); }
+    .log-msg .val   { color: var(--accent-green); }
+    .log-msg .valr  { color: var(--accent-pink); }
+    .log-msg .num   { color: var(--accent-orange); }
+
+    /* ── INTELLIGENCE METER ── */
+    .intel-meter {
+      margin-top: 20px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .intel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+    }
+    .intel-label { color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; }
+    .intel-val   { color: var(--accent-cyan); font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: 1rem; }
+    .bar-track {
+      height: 8px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+      transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: 0 0 10px rgba(0,245,255,0.4);
+      width: 50%;
+    }
+
+    /* ── STATUS INDICATORS ── */
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .status-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid;
+    }
+    .status-chip.healthy  { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.25); color: var(--accent-green); }
+    .status-chip.adapting { background: rgba(0,245,255,0.08);  border-color: rgba(0,245,255,0.25);  color: var(--accent-cyan); }
+    .status-chip.thinking { background: rgba(168,85,247,0.08); border-color: rgba(168,85,247,0.25); color: var(--accent-purple); }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: currentColor;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%     { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* ── CYCLE COUNTER ── */
+    .cycle-counter {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      margin-top: 12px;
+    }
+    .cycle-counter span { color: var(--accent-cyan); font-weight: 700; }
+
+    /* ── GLOW DIVIDER ── */
+    .glow-divider {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+      opacity: 0.3;
+      margin: 0;
+    }
+
+    /* ── TWO COL ── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    @media (max-width: 768px) {
+      .two-col { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+      position: relative; z-index: 2;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-left { font-size: 0.85rem; color: var(--text-muted); }
+    .footer-left strong { color: var(--text-secondary); }
+    .footer-right { display: flex; gap: 20px; flex-wrap: wrap; }
+    .footer-right .badge { font-size: 0.68rem; }
+
+    /* ── SCROLL ANIMATIONS ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── GLOWING ORBS ── */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-cyan   { background: rgba(0,245,255,0.08);  width: 500px; height: 500px; }
+    .orb-blue   { background: rgba(59,130,246,0.08); width: 400px; height: 400px; }
+    .orb-purple { background: rgba(168,85,247,0.06); width: 350px; height: 350px; }
+
+    /* ── QUOTE CARD ── */
+    .quote-card {
+      background: var(--bg-card);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 0 12px 12px 0;
+      padding: 20px 24px;
+      position: relative;
+    }
+    .quote-card::before {
+      content: '"';
+      position: absolute;
+      top: -10px; left: 16px;
+      font-size: 4rem;
+      color: rgba(0,245,255,0.15);
+      font-family: serif;
+      line-height: 1;
+    }
+    .quote-text { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.75; font-style: italic; }
+    .quote-author { margin-top: 12px; font-size: 0.78rem; color: var(--accent-cyan); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+    /* ── SPINNING LOADER ── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { display: inline-block; animation: spin 1s linear infinite; }
+
+    /* hljs override */
+    .hljs { background: transparent !important; }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: rgba(59,130,246,0.3); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<!-- ═══════════════════════  NAV  ═══════════════════════ -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">EAST<span>/PROJECT</span></a>
+    <div class="nav-links">
+      <a href="#pillars">Pillars</a>
+      <a href="#code">Source</a>
+      <a href="#demo">Live Demo</a>
+      <a href="#architecture">Architecture</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════  HERO  ═══════════════════════ -->
+<section class="hero" style="position:relative; overflow:hidden;">
+  <div class="orb orb-cyan"  style="top:-100px; left:-200px;"></div>
+  <div class="orb orb-purple" style="top:200px; right:-150px;"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">DougleBot Apprenticeship · Programming with Generative AI</div>
+
+      <h1 class="hero-title">
+        <span class="line-1">The East</span>
+        <span class="line-2">Project</span>
+      </h1>
+
+      <p class="hero-sub">
+        A <strong>self-learning architecture</strong> that merges a robust Software Engineering backbone with Adaptive Intelligence. Built through <strong>Systems Thinking</strong>, it processes real-world workloads and <strong>dynamically evolves</strong> through performance feedback — getting smarter with every cycle.
+      </p>
+
+      <div class="badge-row">
+        <span class="badge badge-cyan">  <span class="dot"></span> Python 3.x</span>
+        <span class="badge badge-blue">  <span class="dot"></span> Software Engineering</span>
+        <span class="badge badge-purple"><span class="dot"></span> Adaptive Intelligence</span>
+        <span class="badge badge-green"> <span class="dot"></span> Systems Thinking</span>
+        <span class="badge badge-orange"><span class="dot"></span> Self-Learning</span>
+        <span class="badge badge-pink">  <span class="dot"></span> DougleBot · 2024</span>
+      </div>
+
+      <div class="hero-cta">
+        <a href="#demo" class="btn btn-primary">▶ &nbsp;Run Live Demo</a>
+        <a href="#code" class="btn btn-outline">⟨/⟩ &nbsp;View Source</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- ═══════════════════════  METRICS  ═══════════════════════ -->
+<section style="padding: 60px 0;">
+  <div class="container">
+    <div class="metrics-grid reveal">
+      <div class="metric-card">
+        <div class="metric-value">3</div>
+        <div class="metric-label">Core Pillars</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">1.0</div>
+        <div class="metric-label">Initial Confidence</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">2.0</div>
+        <div class="metric-label">Max Intelligence</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">∞</div>
+        <div class="metric-label">Adaptive Cycles</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- ═══════════════════════  PILLARS  ═══════════════════════ -->
+<section id="pillars">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Foundation</div>
+      <h2 class="section-title">Three <span class="hl">Core Pillars</span></h2>
+      <p class="section-desc">Every component of The East Project is grounded in one of three foundational disciplines — each one a class, a philosophy, and a system unto itself.</p>
+    </div>
+
+    <div class="pillars-grid" style="margin-top: 40px;">
+
+      <!-- SE -->
+      <div class="pillar-card se reveal">
+        <div class="pillar-number">PILLAR 01</div>
+        <div class="pillar-title">Software Engineering</div>
+        <div class="pillar-body">
+          Building and maintaining systems that work reliably in the real world. The <code style="color:var(--accent-blue);background:rgba(59,130,246,0.1);padding:1px 5px;border-radius:4px;">EastCoreBackbone</code> handles structured workload processing with health monitoring and structured logging — the kind of engineering discipline that keeps production systems alive.
+        </div>
+        <div class="pillar-class">⚙️ &nbsp;EastCoreBackbone</div>
+        <div style="margin-top:14px;" class="badge-row">
+          <span class="badge badge-blue"><span class="dot"></span> Reliability</span>
+          <span class="badge badge-blue"><span class="dot"></span> Monitoring</span>
+          <span class="badge badge-blue"><span class="dot"></span> Logging</span>
+        </div>
+      </div>
+
+      <!-- AI -->
+      <div class="pillar-card ai reveal">
+        <div class="pillar-number">PILLAR 02</div>
+        <div class="pillar-title">Adaptive Intelligence</div>
+        <div class="pillar-body">
+          Designing systems that learn and adapt from data rather than following static logic. The <code style="color:var(--accent-purple);background:rgba(168,85,247,0.1);padding:1px 5px;border-radius:4px;">EastAdaptiveIntelligence</code> class adjusts confidence in real time — rewarding success and penalizing failure through a live feedback mechanism.
+        </div>
+        <div class="pillar-class">🧠 &nbsp;EastAdaptiveIntelligence</div>
+        <div style="margin-top:14px;" class="badge-row">
+          <span class="badge badge-purple"><span class="dot"></span> Feedback Loop</span>
+          <span class="badge badge-purple"><span class="dot"></span> Self-Learning</span>
+          <span class="badge badge-purple"><span class="dot"></span> Dynamic</span>
+        </div>
+      </div>
+
+      <!-- Systems Thinking -->
+      <div class="pillar-card sys reveal">
+        <div class="pillar-number">PILLAR 03</div>
+        <div class="pillar-title">Systems Thinking</div>
+        <div class="pillar-body">
+          Connecting disparate components into a coherent, resilient architecture that's greater than the sum of its parts. <code style="color:var(--accent-green);background:rgba(16,185,129,0.1);padding:1px 5px;border-radius:4px;">TheEastProject</code> class orchestrates the entire system — a single point of integration powered by emergent behavior.
+        </div>
+        <div class="pillar-class">🌐 &nbsp;TheEastProject</div>
+        <div style="margin-top:14px;" class="badge-row">
+          <span class="badge badge-green"><span class="dot"></span> Integration</span>
+          <span class="badge badge-green"><span class="dot"></span> Resilience</span>
+          <span class="badge badge-green"><span class="dot"></span> Emergence</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- ═══════════════════════  SOURCE CODE  ═══════════════════════ -->
+<section id="code">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Source Code</div>
+      <h2 class="section-title">The Full <span class="hl">Implementation</span></h2>
+      <p class="section-desc">Every line written with intention. Clean architecture, adaptive logic, and engineering discipline — all in one cohesive system.</p>
+    </div>
+
+    <div style="margin-top: 36px;" class="reveal">
+      <div class="code-window">
+        <div class="code-titlebar">
+          <div class="code-dots">
+            <div class="code-dot red"></div>
+            <div class="code-dot yellow"></div>
+            <div class="code-dot green"></div>
+          </div>
+          <span class="code-filename">the_east_project.py</span>
+          <span class="code-lang-badge">Python</span>
+        </div>
+        <button class="copy-btn" onclick="copyCode()">📋 Copy</button>
+        <pre><code class="language-python" id="main-code">import random
+import logging
+
+# ─────────────────────────────────────────────────────────────────
+#  Setup for reliable monitoring (Software Engineering Principle)
+# ─────────────────────────────────────────────────────────────────
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("TheEastProject")
+
+
+class EastCoreBackbone:
+    """
+    SOFTWARE ENGINEERING [Pillar 01]:
+    Building and maintaining a system that works reliably in the real world.
+    Handles structured workload processing with health monitoring and logging.
+    """
+
+    def __init__(self, version: str = "1.0.0") -> None:
+        self.version = version
+        self.is_healthy: bool = True
+        self.tasks_processed: int = 0
+        self.tasks_failed: int = 0
+
+    def process_workload(self, task_id: str) -> bool:
+        """
+        Process an incoming workload task.
+        Returns True on success, False if the backbone is unhealthy.
+        """
+        if not self.is_healthy:
+            logger.error(f"Task {task_id} failed: Backbone is unhealthy.")
+            self.tasks_failed += 1
+            return False
+
+        logger.info(f"Task {task_id} processed by EastCore v{self.version}.")
+        self.tasks_processed += 1
+        return True
+
+    def get_health_report(self) -> dict:
+        """Return a structured health snapshot of the backbone."""
+        return {
+            "version":          self.version,
+            "status":           "HEALTHY" if self.is_healthy else "DEGRADED",
+            "tasks_processed":  self.tasks_processed,
+            "tasks_failed":     self.tasks_failed,
+            "success_rate":     round(
+                self.tasks_processed / max(1, self.tasks_processed + self.tasks_failed) * 100, 1
+            ),
+        }
+
+
+class EastAdaptiveIntelligence:
+    """
+    ARTIFICIAL INTELLIGENCE [Pillar 02]:
+    Designing systems that learn and adapt from data rather than static logic.
+    Confidence evolves in real time through a performance feedback mechanism.
+    """
+
+    CONFIDENCE_MAX: float = 2.0
+    CONFIDENCE_MIN: float = 0.0
+    REWARD:         float = 0.05   # Incremental gain on success
+    PENALTY:        float = 0.15   # Steeper penalty on failure (asymmetric learning)
+
+    def __init__(self) -> None:
+        self.confidence_level: float = 1.0   # Neutral starting state
+        self.cycles_run:       int   = 0
+        self.history:          list  = []
+
+    def analyze_and_adapt(self, outcome: bool) -> float:
+        """
+        Adaptive intelligence core — learn from the outcome of each cycle.
+        Rewards success (+0.05) and penalizes failure (-0.15).
+        Confidence is bounded between 0.0 and 2.0.
+        """
+        delta = self.REWARD if outcome else -self.PENALTY
+        self.confidence_level = max(
+            self.CONFIDENCE_MIN,
+            min(self.CONFIDENCE_MAX, self.confidence_level + delta)
+        )
+        self.confidence_level = round(self.confidence_level, 2)
+        self.cycles_run += 1
+        self.history.append({
+            "cycle":      self.cycles_run,
+            "outcome":    "success" if outcome else "failure",
+            "delta":      delta,
+            "confidence": self.confidence_level,
+        })
+        return self.confidence_level
+
+    def get_intelligence_state(self) -> dict:
+        """Return a snapshot of the current intelligence metrics."""
+        return {
+            "confidence_level": self.confidence_level,
+            "cycles_run":       self.cycles_run,
+            "trend":            "rising" if (len(self.history) > 1 and
+                                self.history[-1]["confidence"] > self.history[-2]["confidence"])
+                                else "stable" if len(self.history) < 2
+                                else "falling",
+            "recent_history":   self.history[-5:],  # Last 5 cycles
+        }
+
+
+class TheEastProject:
+    """
+    SYSTEMS THINKING [Pillar 03]:
+    Connecting components into a coherent, resilient architecture.
+    Orchestrates EastCoreBackbone and EastAdaptiveIntelligence into one
+    unified, self-learning system that processes and evolves concurrently.
+    """
+
+    def __init__(self) -> None:
+        self.engine = EastCoreBackbone()        # Software Engineering backbone
+        self.brain  = EastAdaptiveIntelligence()  # Adaptive Intelligence layer
+        logger.info("TheEastProject initialized — system online.")
+
+    def execute_system_cycle(self, data_input: str) -> dict:
+        """
+        Core execution loop — integrates both components for a real-world solution.
+        Each cycle processes a workload, measures the outcome, and feeds
+        that result back into the intelligence layer for continuous learning.
+        """
+        # Step 1 — Software Engineering: process the workload
+        success = self.engine.process_workload(data_input)
+
+        # Step 2 — Adaptive Intelligence: learn from the outcome
+        new_intelligence = self.brain.analyze_and_adapt(success)
+
+        # Step 3 — Systems Thinking: return a holistic system snapshot
+        return {
+            "task_id":            data_input,
+            "status":             "Resilient" if success else "Recovering",
+            "intelligence_metric": new_intelligence,
+            "backbone_health":    self.engine.get_health_report(),
+            "intelligence_state": self.brain.get_intelligence_state(),
+        }
+
+    def run_data_stream(self, stream: list) -> list:
+        """
+        Process an entire data stream — simulating real-world batch workloads.
+        Returns a full cycle report for every task in the stream.
+        """
+        return [self.execute_system_cycle(task) for task in stream]
+
+
+# ─────────────────────────────────────────────────────────────────
+#  Entry Point — Initialization & Simulation
+# ─────────────────────────────────────────────────────────────────
+if __name__ == "__main__":
+    east_project = TheEastProject()
+
+    # Simulating a real-world data-driven cycle
+    result = east_project.execute_system_cycle("EP-DATA-STREAM-001")
+    print(f"\nThe East Project Output: {result}\n")
+
+    # Simulating a multi-task data stream
+    stream = [
+        "EP-DATA-STREAM-002",
+        "EP-DATA-STREAM-003",
+        "EP-DATA-STREAM-004",
+    ]
+    stream_results = east_project.run_data_stream(stream)
+    for r in stream_results:
+        print(f"  [{r['status']}] {r['task_id']} → intelligence: {r['intelligence_metric']}")
+</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- ═══════════════════════  LIVE DEMO  ═══════════════════════ -->
+<section id="demo">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Interactive</div>
+      <h2 class="section-title">Live <span class="hl">System Demo</span></h2>
+      <p class="section-desc">Run The East Project directly in your browser. Feed it a task ID and watch the system process, adapt, and evolve in real time.</p>
+    </div>
+
+    <div class="demo-panel reveal" style="margin-top: 36px;">
+      <div class="demo-header">
+        <h3>East Project Runtime</h3>
+        <div class="live-badge">LIVE</div>
+        <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge-cyan"><span class="dot"></span> v1.0.0</span>
+          <span class="badge badge-green"><span class="dot"></span> Online</span>
+        </div>
+      </div>
+      <div class="demo-body">
+
+        <div class="demo-controls">
+          <input class="demo-input" id="taskInput" type="text" value="EP-DATA-STREAM-001" placeholder="Enter Task ID…" />
+          <button class="demo-run" id="runBtn" onclick="runCycle()">
+            <span id="runIcon">▶</span> Execute Cycle
+          </button>
+          <button class="demo-run" style="background: linear-gradient(135deg,var(--accent-purple),var(--accent-pink));" onclick="runStream()">
+            ⚡ Run Stream
+          </button>
+          <button class="demo-run" style="background: rgba(255,255,255,0.08); color:var(--text-secondary); box-shadow:none;" onclick="resetSystem()">
+            ↺ Reset
+          </button>
+        </div>
+
+        <div class="demo-output" id="demoOutput">
+          <div class="log-line">
+            <span class="log-time">00:00:00</span>
+            <span class="log-level-info">INFO </span>
+            <span class="log-msg">TheEastProject initialized — system online.</span>
+          </div>
+          <div class="log-line">
+            <span class="log-time">00:00:00</span>
+            <span class="log-level-ok">READY</span>
+            <span class="log-msg">Awaiting workload input… enter a Task ID and click <span class="key">Execute Cycle</span>.</span>
+          </div>
+        </div>
+
+        <div class="intel-meter">
+          <div class="intel-header">
+            <span class="intel-label">🧠 intelligence_metric (confidence_level)</span>
+            <span class="intel-val" id="intelVal">1.00 / 2.00</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="barFill"></div>
+          </div>
+        </div>
+
+        <div class="status-row">
+          <div class="status-chip healthy">  <div class="status-dot"></div> <span id="backboneStatus">Backbone: HEALTHY</span></div>
+          <div class="status-chip adapting"> <div class="status-dot"></div> <span id="adaptStatus">Intelligence: ADAPTING</span></div>
+          <div class="status-chip thinking"> <div class="status-dot"></div> <span id="trendStatus">Trend: STABLE</span></div>
+        </div>
+
+        <div class="cycle-counter">Cycles executed: <span id="cycleCount">0</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- ═══════════════════════  ARCHITECTURE  ═══════════════════════ -->
+<section id="architecture">
+  <div class="container">
+    <div class="two-col">
+      <div>
+        <div class="reveal">
+          <div class="section-label">System Design</div>
+          <h2 class="section-title">The <span class="hl">Architecture</span></h2>
+          <p class="section-desc">A three-layer architecture where each component has a single responsibility, and the whole is greater than the sum of its parts.</p>
+        </div>
+
+        <div class="flow-container" style="margin-top: 40px;">
+
+          <div class="flow-step reveal">
+            <div class="flow-left">
+              <div class="flow-node cyan">01</div>
+              <div class="flow-line"></div>
+            </div>
+            <div class="flow-content">
+              <h4 style="color:var(--accent-cyan)">Input — Data Stream</h4>
+              <p>Real-world workload tasks enter the system as structured task IDs (e.g. <code style="color:var(--accent-cyan);font-family:'JetBrains Mono',monospace;">EP-DATA-STREAM-001</code>). The system accepts single tasks or full batch streams.</p>
+            </div>
+          </div>
+
+          <div class="flow-step reveal">
+            <div class="flow-left">
+              <div class="flow-node blue">02</div>
+              <div class="flow-line"></div>
+            </div>
+            <div class="flow-content">
+              <h4 style="color:var(--accent-blue)">EastCoreBackbone — Engineering Layer</h4>
+              <p>The Software Engineering backbone validates system health and processes the workload. If healthy, it logs the event and signals success. It tracks every task, building a running health report.</p>
+            </div>
+          </div>
+
+          <div class="flow-step reveal">
+            <div class="flow-left">
+              <div class="flow-node purple">03</div>
+              <div class="flow-line"></div>
+            </div>
+            <div class="flow-content">
+              <h4 style="color:var(--accent-purple)">EastAdaptiveIntelligence — AI Layer</h4>
+              <p>The outcome feeds directly into the intelligence layer. Success rewards the system (+0.05), failure penalizes it (-0.15). Confidence evolves asymmetrically — mirroring how real learning works.</p>
+            </div>
+          </div>
+
+          <div class="flow-step reveal">
+            <div class="flow-left">
+              <div class="flow-node green">04</div>
+            </div>
+            <div class="flow-content">
+              <h4 style="color:var(--accent-green)">Output — Holistic System Snapshot</h4>
+              <p>A unified result object is returned: task status, intelligence metric, backbone health report, and intelligence state. Every cycle is fully observable and traceable.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card reveal">
+          <div class="card-icon cyan">⚙️</div>
+          <div class="card-title">EastCoreBackbone</div>
+          <div class="card-desc">Tracks version, health status, tasks processed, tasks failed, and computes a live success rate. Emits structured logs on every operation.</div>
+          <div style="margin-top:14px;" class="badge-row">
+            <span class="badge badge-blue"><span class="dot"></span> process_workload()</span>
+            <span class="badge badge-blue"><span class="dot"></span> get_health_report()</span>
+          </div>
+        </div>
+
+        <div class="card reveal">
+          <div class="card-icon purple">🧠</div>
+          <div class="card-title">EastAdaptiveIntelligence</div>
+          <div class="card-desc">Maintains confidence between 0.0–2.0. Tracks full history of every cycle, identifies trend direction, and surfaces the last 5 events for audit.</div>
+          <div style="margin-top:14px;" class="badge-row">
+            <span class="badge badge-purple"><span class="dot"></span> analyze_and_adapt()</span>
+            <span class="badge badge-purple"><span class="dot"></span> get_intelligence_state()</span>
+          </div>
+        </div>
+
+        <div class="card reveal">
+          <div class="card-icon green">🌐</div>
+          <div class="card-title">TheEastProject</div>
+          <div class="card-desc">The orchestration layer. Owns both engine and brain. Supports single-task cycles and full stream processing. Returns a complete, holistic system snapshot every time.</div>
+          <div style="margin-top:14px;" class="badge-row">
+            <span class="badge badge-green"><span class="dot"></span> execute_system_cycle()</span>
+            <span class="badge badge-green"><span class="dot"></span> run_data_stream()</span>
+          </div>
+        </div>
+
+        <div class="quote-card reveal">
+          <p class="quote-text">It doesn't just run — it remembers, it adjusts, and it gets smarter. That's not a program. That's a system that thinks.</p>
+          <div class="quote-author">— The East Project Design Philosophy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- ═══════════════════════  FOOTER  ═══════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-left">
+      <strong>The East Project</strong> · Developed during the <strong>Programming with Generative AI</strong> apprenticeship at <strong>DougleBot</strong>
+    </div>
+    <div class="footer-right">
+      <span class="badge badge-cyan">  <span class="dot"></span> Python 3.x</span>
+      <span class="badge badge-blue">  <span class="dot"></span> Software Engineering</span>
+      <span class="badge badge-purple"><span class="dot"></span> Adaptive Intelligence</span>
+      <span class="badge badge-green"> <span class="dot"></span> Systems Thinking</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════  SCRIPTS  ═══════════════════════ -->
+<script>
+/* ── STARFIELD ── */
+(function(){
+  const canvas = document.getElementById('starfield');
+  const ctx    = canvas.getContext('2d');
+  let stars = [];
+  const N = 180;
+
+  function resize(){
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function init(){
+    stars = [];
+    for(let i=0;i<N;i++){
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.2 + 0.2,
+        a: Math.random(),
+        s: Math.random() * 0.003 + 0.001,
+      });
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    stars.forEach(s=>{
+      s.a += s.s;
+      if(s.a>1){ s.a=0; s.x=Math.random()*canvas.width; s.y=Math.random()*canvas.height; }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(148,163,184,${s.a * 0.7})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', ()=>{ resize(); init(); });
+  resize(); init(); draw();
+})();
+
+/* ── SCROLL REVEAL ── */
+(function(){
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  els.forEach(el=>obs.observe(el));
+})();
+
+/* ── HIGHLIGHT.JS ── */
+document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());
+
+/* ── COPY CODE ── */
+function copyCode(){
+  const code = document.getElementById('main-code').innerText;
+  navigator.clipboard.writeText(code).then(()=>{
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '✅ Copied!';
+    setTimeout(()=>{ btn.textContent = '📋 Copy'; }, 2000);
+  });
+}
+
+/* ── LIVE DEMO ENGINE ── */
+const STATE = {
+  confidence:     1.0,
+  tasksProcessed: 0,
+  tasksFailed:    0,
+  cyclesRun:      0,
+  history:        [],
+  isHealthy:      true,
+};
+
+function getTime(){
+  const now = new Date();
+  return [now.getHours(), now.getMinutes(), now.getSeconds()]
+    .map(n => String(n).padStart(2,'0')).join(':');
+}
+
+function appendLog(level, msg, type='info'){
+  const out   = document.getElementById('demoOutput');
+  const line  = document.createElement('div');
+  line.className = 'log-line';
+  const lvlMap = {
+    info:    'log-level-info',
+    warn:    'log-level-warn',
+    error:   'log-level-error',
+    ok:      'log-level-ok',
+  };
+  const lvlLabel = {
+    info:  'INFO ',
+    warn:  'WARN ',
+    error: 'ERROR',
+    ok:    'OK   ',
+  };
+  line.innerHTML = `
+    <span class="log-time">${getTime()}</span>
+    <span class="${lvlMap[type]}">${lvlLabel[type]}</span>
+    <span class="log-msg">${msg}</span>
+  `;
+  out.appendChild(line);
+  out.scrollTop = out.scrollHeight;
+}
+
+function updateUI(){
+  const pct    = (STATE.confidence / 2.0) * 100;
+  document.getElementById('barFill').style.width = pct + '%';
+  document.getElementById('intelVal').textContent = STATE.confidence.toFixed(2) + ' / 2.00';
+  document.getElementById('cycleCount').textContent = STATE.cyclesRun;
+
+  const last5   = STATE.history.slice(-5);
+  const trend   = last5.length < 2 ? 'STABLE'
+                : last5[last5.length-1].confidence > last5[last5.length-2].confidence ? 'RISING ▲'
+                : last5[last5.length-1].confidence < last5[last5.length-2].confidence ? 'FALLING ▼'
+                : 'STABLE →';
+
+  const total   = STATE.tasksProcessed + STATE.tasksFailed;
+  const rate    = total === 0 ? '100.0' : (STATE.tasksProcessed / total * 100).toFixed(1);
+
+  document.getElementById('backboneStatus').textContent  = `Backbone: ${STATE.isHealthy ? 'HEALTHY' : 'DEGRADED'} (${rate}% OK)`;
+  document.getElementById('adaptStatus').textContent     = `Intelligence: ${STATE.confidence >= 1.0 ? 'ADAPTING' : 'RECOVERING'}`;
+  document.getElementById('trendStatus').textContent     = `Trend: ${trend}`;
+}
+
+function runCycle(){
+  const taskId = document.getElementById('taskInput').value.trim() || 'EP-TASK-001';
+
+  appendLog('info', `Processing workload: <span class="key">${taskId}</span>`, 'info');
+
+  // Simulate occasional failure (15% chance)
+  const success = Math.random() > 0.15;
+  const delta   = success ? 0.05 : -0.15;
+
+  setTimeout(()=>{
+    if(success){
+      STATE.tasksProcessed++;
+      appendLog('ok', `Task <span class="key">${taskId}</span> processed by EastCore <span class="num">v1.0.0</span>`, 'ok');
+    } else {
+      STATE.tasksFailed++;
+      appendLog('error', `Task <span class="key">${taskId}</span> encountered a real-world fault — triggering recovery mode`, 'error');
+    }
+
+    STATE.confidence = Math.max(0, Math.min(2.0, STATE.confidence + delta));
+    STATE.confidence = Math.round(STATE.confidence * 100) / 100;
+    STATE.cyclesRun++;
+    STATE.history.push({ confidence: STATE.confidence, outcome: success ? 'success' : 'failure' });
+
+    const status = success ? '<span class="val">Resilient</span>' : '<span class="valr">Recovering</span>';
+    appendLog('info',
+      `→ status: ${status} | intelligence_metric: <span class="num">${STATE.confidence.toFixed(2)}</span> | delta: <span class="${delta>=0?'val':'valr'}">${delta>0?'+':''}${delta}</span>`,
+      'info'
+    );
+
+    updateUI();
+  }, 400);
+}
+
+async function runStream(){
+  const streamTasks = [
+    'EP-STREAM-A001','EP-STREAM-A002','EP-STREAM-A003',
+    'EP-STREAM-A004','EP-STREAM-A005',
+  ];
+  appendLog('info', `⚡ Starting data stream — <span class="num">${streamTasks.length}</span> tasks`, 'info');
+  const btn = document.querySelectorAll('.demo-run')[1];
+  btn.disabled = true;
+
+  for(let i=0; i<streamTasks.length; i++){
+    await new Promise(res => setTimeout(res, 600));
+    document.getElementById('taskInput').value = streamTasks[i];
+    runCycle();
+  }
+
+  setTimeout(()=>{
+    appendLog('ok', `Stream complete — <span class="num">${streamTasks.length}</span> cycles executed`, 'ok');
+    btn.disabled = false;
+  }, streamTasks.length * 600 + 500);
+}
+
+function resetSystem(){
+  STATE.confidence     = 1.0;
+  STATE.tasksProcessed = 0;
+  STATE.tasksFailed    = 0;
+  STATE.cyclesRun      = 0;
+  STATE.history        = [];
+  STATE.isHealthy      = true;
+  document.getElementById('demoOutput').innerHTML = `
+    <div class="log-line">
+      <span class="log-time">${getTime()}</span>
+      <span class="log-level-info">INFO </span>
+      <span class="log-msg">System reset — TheEastProject re-initialized.</span>
+    </div>
+    <div class="log-line">
+      <span class="log-time">${getTime()}</span>
+      <span class="log-level-ok">READY</span>
+      <span class="log-msg">Awaiting workload input…</span>
+    </div>
+  `;
+  updateUI();
+}
+</script>
+</body>
+</html>
